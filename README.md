@@ -19,7 +19,7 @@ Esta aplicación permite ver facturas y crear un seguimiento o glosa de forma se
 
 ## ¿Cómo ejecutarla?
 
-1. Abre la carpeta del proyecto en un servidor local con PHP.
+1. Abre la carpeta del proyecto en un servidor local XAMPP, Apache, etc. con PHP.
 2. Entra a la siguiente URL:
    - http://localhost:8000/index.php
 3. Si todo está bien, verás la pantalla para trabajar con las facturas y las glosas.
@@ -28,7 +28,4 @@ Esta aplicación permite ver facturas y crear un seguimiento o glosa de forma se
 
 La aplicación ya estaba presentando un problema de carga porque una ruta estaba mal escrita. Ese detalle ya fue corregido, así que ahora el flujo puede iniciarse correctamente desde el punto de entrada.
 
-## Verificación realizada
-
-Se validó que los archivos PHP no tienen errores de sintaxis y se corrigió el problema de carga del script. Sin embargo, el funcionamiento completo también depende de que la API de SIIFA responda correctamente con las credenciales configuradas.
 
