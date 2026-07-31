@@ -47,7 +47,7 @@ class SIIFAView {
                 } else {
                     
                     if ($errorFormulario) {
-                        $html .= '<div class="error"><p><strong>Error:</strong> ' . htmlspecialchars($errorFormulario) . '</p></div>';
+                        $html .= '<div class="error"><p><strong>Error:</strong><br>' . nl2br(htmlspecialchars($errorFormulario)) . '</p></div>';
                     }
                     
                     if ($resultadoSeguimiento) {
@@ -79,12 +79,12 @@ class SIIFAView {
                         </div>
 
                         <div class="form-group">
-                            <label>Código Interno (Opcional):</label>
+                            <label>Código Interno:</label>
                             <input type="text" name="codigoSeguimientoInterno" placeholder="Ej: GLOSA-2026-001">
                         </div>
 
                         <div class="form-group">
-                            <label>Observación (Opcional):</label>
+                            <label>Observación:</label>
                             <textarea name="observacion" rows="3" placeholder="Motivo de la glosa..."></textarea>
                         </div>
 

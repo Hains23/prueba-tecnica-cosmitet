@@ -9,6 +9,42 @@ class SIIFAController {
         $this->view = new SIIFAView();
     }
 
+    private function formatearErrorApi($respuesta) {
+        if (!$respuesta) {
+            return 'No se recibió información del servidor.';
+        }
+
+        $mensajes = [];
+
+        if (!empty($respuesta->title)) {
+            $mensajes[] = $respuesta->title;
+        }
+
+        if (!empty($respuesta->detail)) {
+            $mensajes[] = $respuesta->detail;
+        }
+
+        if (!empty($respuesta->message)) {
+            $mensajes[] = $respuesta->message;
+        }
+
+        if (!empty($respuesta->errors) && is_object($respuesta->errors)) {
+            foreach ($respuesta->errors as $campo => $detalles) {
+                if (is_array($detalles)) {
+                    $detalles = implode(' ', $detalles);
+                }
+
+                $mensajes[] = '- ' . $campo . ': ' . $detalles;
+            }
+        }
+
+        if (empty($mensajes)) {
+            return 'La API devolvió un error inesperado.';
+        }
+
+        return implode("\n", $mensajes);
+    }
+
     public function index() {
         try {    
             $token = $this->model->getToken();
@@ -34,7 +70,7 @@ class SIIFAController {
                     $resultadoSeguimiento = $this->model->crearSeguimiento($token, $facturaId, $datosTracking);
                 
                     if (isset($resultadoSeguimiento->status) && $resultadoSeguimiento->status >= 400) {
-                        $errorFormulario = "Error de la API: " . json_encode($resultadoSeguimiento);
+                        $errorFormulario = $this->formatearErrorApi($resultadoSeguimiento);
                         $resultadoSeguimiento = null;
                     }
                 } else {
