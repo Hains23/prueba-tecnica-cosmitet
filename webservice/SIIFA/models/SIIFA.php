@@ -5,10 +5,10 @@ class SIIFA {
 
     public function __construct($config = []) {
         $this->config = [
-            'api_auth_url'  => 'https://siifa.sispropreprod.gov.co/siifaseg/Bl',
-            'api_fact_url'  => 'https://siifa.sispropreprod.gov.co/siifafac/',
-            'userName'     => 'CC1113537603',
-            'password' => 'Temporal#26'
+            'api_auth_url'  => 'https://siifa.sispropreprod.gov.co/siifaseg/Bl/api/Auth/login',
+            'api_fact_url'  => 'https://siifa.sispropreprod.gov.co/siifafac',
+            'userName'      => 'CC1113537603',
+            'password'      => 'Temporal#26'
         ];
     }
 
