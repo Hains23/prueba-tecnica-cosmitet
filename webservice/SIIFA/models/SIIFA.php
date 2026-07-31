@@ -5,7 +5,7 @@ class SIIFA {
 
     public function __construct($config = []) {
         $this->config = [
-            'api_auth_url'  => 'https://siifa.sispropreprod.gov.co/siifaseg/Bl/api/Auth/login',
+            'api_auth_url'  => 'https://siifa.sispropreprod.gov.co/siifaseg/api/Auth/login',
             'api_fact_url'  => 'https://siifa.sispropreprod.gov.co/siifafac',
             'userName'      => 'CC1113537603',
             'password'      => 'Temporal#26'
@@ -25,7 +25,12 @@ class SIIFA {
         ]);
 
         $response = $this->ejecutarCurl('POST', $this->config['api_auth_url'], $payload);
-        $token = $response->token ?? $response->access_token ?? null;
+
+        if (is_object($response)) {
+            $token = $response->token ?? $response->access_token ?? null;
+        } else {
+            $token = null;
+        }
 
         if ($token) {
             $_SESSION['api_token'] = $token;
