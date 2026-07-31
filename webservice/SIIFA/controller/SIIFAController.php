@@ -10,22 +10,42 @@ class SIIFAController {
     }
 
     public function index() {
-        try {
-            $data = $this->model->getToken();
-            $facturas = $this->model->getFacturas($token);
-
+        try {    
+            $token = $this->model->getToken();
+        
+            $respuestaFacturas = $this->model->getFacturas($token);
+            $listaFacturas = $respuestaFacturas->resultado ?? [];
+            
             $resultadoSeguimiento = null;
-            if(!empty($facturas) && is_array($facturas) && isset($facturas[0]->id)) {
-                $facturasSeleccionadas = $facturas[0]->id;
-                $datosTracking = [
-                    'estado' => 'EN_REVISION',
-                    'comentario' => 'Seguimiento creado automáticamente.',
-                    'fecha' => date('Y-m-d\TH:i:s\Z')
-                ];
+            $errorFormulario = null;
+
+            if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['crear_seguimiento'])) {
+                $facturaId = $_POST['idFactura'] ?? null;
+                
+                if ($facturaId) {
+                    $datosTracking = [
+                        'idSeguimientoTipoCodigoGlosa' => $_POST['idSeguimientoTipoCodigoGlosa'] ?? 'GLOSA1',
+                        'fechaFormulacion' => date('Y-m-d\TH:i:s\Z'),
+                        'valorGlosa' => isset($_POST['valorGlosa']) ? (float)$_POST['valorGlosa'] : 0,
+                        'observacion' => $_POST['observacion'] ?? '',
+                        'codigoSeguimientoInterno' => $_POST['codigoSeguimientoInterno'] ?? ''
+                    ];
+
+                    $resultadoSeguimiento = $this->model->crearSeguimiento($token, $facturaId, $datosTracking);
+                
+                    if (isset($resultadoSeguimiento->status) && $resultadoSeguimiento->status >= 400) {
+                        $errorFormulario = "Error de la API: " . json_encode($resultadoSeguimiento);
+                        $resultadoSeguimiento = null;
+                    }
+                } else {
+                    $errorFormulario = "Debe seleccionar una factura.";
+                }
             }
-            $this->view->render($facturas, $resultadoSeguimiento);
+
+            $this->view->render($listaFacturas, $resultadoSeguimiento, null, $errorFormulario);
+
         } catch (Exception $e) {
-            $this->view->renderError($e->getMessage());
+            $this->view->render([], null, $e->getMessage());
         }
     }
 }

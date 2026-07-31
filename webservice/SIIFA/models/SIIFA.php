@@ -3,61 +3,76 @@
 class SIIFA {
     private $config;
 
-    public function __construct($config) {
+    public function __construct($config = []) {
         $this->config = [
             'api_auth_url'  => 'https://siifa.sispropreprod.gov.co/siifaseg/Bl',
             'api_fact_url'  => 'https://siifa.sispropreprod.gov.co/siifafac/',
-            'client_id'     => '',
-            'client_secret' => ''
+            'userName'     => 'CC1113537603',
+            'password' => 'Temporal#26'
         ];
     }
 
     public function getToken() {
         $tiempoActual = time();
 
-        if(isset($_SESSION['token']) && isset($_SESSION['token_expiration'])) {
+        if (isset($_SESSION['api_token']) && isset($_SESSION['token_expires']) && $_SESSION['token_expires'] > ($tiempoActual + 10)) {
             return $_SESSION['api_token'];
         }
 
         $payload = json_encode([
-            'client_id' => $this->config['client_id'],
-            'client_secret' => $this->config['client_secret']
+            'userName' => $this->config['userName'],
+            'password' => $this->config['password']
         ]);
 
         $response = $this->ejecutarCurl('POST', $this->config['api_auth_url'], $payload);
+        $token = $response->token ?? $response->access_token ?? null;
 
-        if (isset($response->access_token)) {
-            $_SESSION['api_token'] = $response->access_token;
+        if ($token) {
+            $_SESSION['api_token'] = $token;
             $expiresIn = isset($response->expires_in) ? (int)$response->expires_in : 3600;
             $_SESSION['token_expires'] = $tiempoActual + $expiresIn;
-            
             return $_SESSION['api_token'];
         }
 
-        throw new Exception("No se pudo obtener token de acceso");
+        throw new Exception("Error al autenticar con la API de Seguridad. Revisa las credenciales.");
     }
 
+    public function getFacturas($token, $filtros = []) {        
+        $queryParams = array_merge([
+            'NumeroPagina' => 1,
+            'RegistrosPorPagina' => 10
+        ], $filtros);
 
-    public function getFacturas($token) {
-        $url = $this->config['api_fact_url'] . '/facturas';
-        $payload = json_encode(['token' => $token]);
-        return $this->ejecutarCurl('POST', $url, $payload);
+        $queryString = http_build_query($queryParams);
+        $url = $this->config['api_fact_url'] . '/api/Factura?' . $queryString;
+        
+        return $this->ejecutarCurl('GET', $url, null, $token);
     }
 
-    private function ejecutarCurl($method, $url, $data = null, $payload = null) {
+    public function crearSeguimiento($token, $facturaId, $datosSeguimiento) {
+        $url = $this->config['api_fact_url'] . '/api/SeguimientoFacturaGlosa';
+        $datosSeguimiento['idFactura'] = (int) $facturaId;
+        $payload = json_encode($datosSeguimiento);        
+        return $this->ejecutarCurl('POST', $url, $payload, $token);
+    }
+
+    private function ejecutarCurl($method, $url, $data = null, $token = null) {
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
-        $headers = ['Content-Type: application/json'];
-
-        if($token) {
-            $headers[] = 'Autorizacion: Bearer ' . $token;
+        
+        $headers = [
+            'Content-Type: application/json',
+            'Accept: application/json'
+        ];
+        
+        if ($token) {
+            $headers[] = 'Authorization: Bearer ' . $token;
         }
 
-        if($method == 'POST') {
+        if ($method === 'POST') {
             curl_setopt($ch, CURLOPT_POST, true);
-            if($data) {
+            if ($data) {
                 curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
             }
         }
@@ -69,8 +84,8 @@ class SIIFA {
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
-        if($httpCode < 200 || $httpCode >= 300) {
-            error_log("Error en la solicitud: " . curl_error($ch));
+        if ($httpCode < 200 || $httpCode >= 300) {
+            error_log("Error HTTP: $httpCode - Respuesta: $response");
         }
 
         return json_decode($response);
