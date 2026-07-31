@@ -17,9 +17,12 @@ class SIIFAView {
                 pre { background: #eee; padding: 10px; border-radius: 4px; overflow-x: auto; }
             </style>
         </head>';
+
         $html .= '
+        <body>
             <div class="container">
                 <h1>Panel de facturas (SIIFA)</h1>';
+                
                 if($error) {
                     $html .= '<div class="error">
                         <strong>Error:</strong> ' . htmlspecialchars($error) . '
@@ -29,25 +32,28 @@ class SIIFAView {
                     if ($resultadoSeguimiento) {
                         $html .= '<div class="success">
                             <p>Seguimiento creado para la factura</p>
-                            <pre>' . print_r($resultadoSeguimiento) . '></pre>
+                            <pre>' . print_r($resultadoSeguimiento, true) . '</pre>
                         </div>';
                     } else {
                         $html .= '<div class="error">
-                            <p>No se pudo crear el seguimiento, ss posible que no existan facturas</p>
+                            <p>No se pudo crear el seguimiento, es posible que no existan facturas</p>
                         </div>';
                     }
-                }
+                    
                     $html .= '<hr>
                     <h2>Listado de facturas obtenidas</h2>';
+                    
                     if (!empty($facturas)) {
-                        $html .= '<pre>' . print_r($facturas) . '</pre>';
+                        $html .= '<pre>' . print_r($facturas, true) . '</pre>';
                     } else {
                         $html .= '<p>No se encontraron facturas</p>';
                     }
+                }
+                
         $html .= '</div>
         </body>
         </html>';
+        
+        echo $html;
     }
 }
-
-
