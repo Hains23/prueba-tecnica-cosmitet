@@ -6,8 +6,8 @@ class SIIFAView {
         $opcionesFacturas = '<option value="">Seleccione una factura...</option>';
         if (!empty($listaFacturas) && is_array($listaFacturas)) {
             foreach ($listaFacturas as $factura) {
-                $id = $factura->IdFactura ?? $factura->id ?? '';
-                $numero = $factura->NumeroFactura ?? 'Sin número';
+                $id = $factura->idFactura ?? '';
+                $numero = $factura->numeroFactura ?? 'Sin número';
                 $opcionesFacturas .= '<option value="' . $id . '">ID: ' . $id . ' - Factura #' . $numero . '</option>';
             }
         }
